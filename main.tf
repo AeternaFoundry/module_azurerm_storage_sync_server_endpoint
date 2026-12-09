@@ -10,5 +10,15 @@ resource "azurerm_storage_sync_server_endpoint" "storage_sync_server_endpoints" 
   local_cache_mode           = each.value.local_cache_mode
   tier_files_older_than_days = each.value.tier_files_older_than_days
   volume_free_space_percent  = each.value.volume_free_space_percent
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
