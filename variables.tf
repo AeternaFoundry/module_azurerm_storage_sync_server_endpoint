@@ -39,6 +39,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_sync_server_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_sync_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_sync_server_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.registered_server_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_sync_server_endpoints : (
         length(v.server_local_path) > 0
       )
     ])
@@ -66,7 +82,7 @@ EOT
         v.initial_download_policy == null || (contains(["AvoidTieredFiles", "NamespaceOnly", "NamespaceThenModifiedFiles"], v.initial_download_policy))
       )
     ])
-    error_message = "must be one of: AvoidTieredFiles, NamespaceOnly, NamespaceThenModifiedFiles"
+    error_message = "must be one of: \"AvoidTieredFiles\", \"NamespaceOnly\", \"NamespaceThenModifiedFiles\""
   }
   validation {
     condition = alltrue([
@@ -74,8 +90,7 @@ EOT
         v.local_cache_mode == null || (contains(["DownloadNewAndModifiedFiles", "UpdateLocallyCachedFiles"], v.local_cache_mode))
       )
     ])
-    error_message = "must be one of: DownloadNewAndModifiedFiles, UpdateLocallyCachedFiles"
+    error_message = "must be one of: \"DownloadNewAndModifiedFiles\", \"UpdateLocallyCachedFiles\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
